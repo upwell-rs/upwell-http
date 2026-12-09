@@ -8,13 +8,13 @@ use axum::extract::ws::WebSocket;
 use futures::StreamExt;
 use upwell_app::AppRuntime;
 use upwell_core::TypeDescriptor;
-use upwell_di::ScopeContainer;
 #[cfg(feature = "tungstenite")]
 use upwell_test_utils::{TestEnvironment, TestServer, deadline};
 
+use super::settings::WsAdmission;
 use super::{
-    WebsocketProtocol, WsAdmission, WsControllerDescriptor, WsControllerRegistration,
-    WsDispatchError, WsFuture, WsHandlerFn, WsIdle, WsShutdown,
+    WebsocketProtocol, WsControllerDescriptor, WsControllerRegistration, WsDispatchError, WsFuture,
+    WsHandlerFn, WsIdle, WsShutdown,
 };
 #[cfg(feature = "tungstenite")]
 use super::{WebsocketUpgradeMeta, WsConnectionMeta};
@@ -51,9 +51,10 @@ impl WebsocketProtocol for TestProtocol {
     async fn serve(
         self: Arc<Self>,
         socket: WebSocket,
-        connection: Arc<ScopeContainer>,
+        connection: crate::ws::PreparedConnection,
         shutdown: WsShutdown,
     ) {
+        let connection = connection.open().await.expect("the connection scope opens");
         let _ = (self, socket, connection, shutdown);
     }
 }
@@ -82,9 +83,10 @@ impl WebsocketProtocol for MultiEndpointProtocol {
     async fn serve(
         self: Arc<Self>,
         socket: WebSocket,
-        connection: Arc<ScopeContainer>,
+        connection: crate::ws::PreparedConnection,
         shutdown: WsShutdown,
     ) {
+        let connection = connection.open().await.expect("the connection scope opens");
         let _ = (self, socket, connection, shutdown);
     }
 
@@ -111,6 +113,31 @@ async fn same_protocol_can_mount_at_distinct_paths_with_one_di_registration() {
     assert_eq!(MULTI_ENDPOINT_BUILDS.load(Ordering::Relaxed), 2);
     assert_eq!(MULTI_ENDPOINT_REGISTRATIONS.load(Ordering::Relaxed), 1);
     assert_eq!(paths, ["/ws/one", "/ws/two"]);
+}
+
+#[tokio::test]
+async fn a_request_that_is_not_an_upgrade_is_rejected_before_admission() {
+    use tower::ServiceExt as _;
+
+    let app = crate::App::builder("plain-get-ws-test")
+        .register_ws::<MultiEndpointProtocol>("/ws/plain")
+        .build()
+        .await
+        .expect("the protocol mounts");
+    let request = axum::http::Request::builder()
+        .uri("/ws/plain")
+        .body(axum::body::Body::empty())
+        .expect("the request is valid");
+
+    let response = app
+        .protocol()
+        .router()
+        .clone()
+        .oneshot(request)
+        .await
+        .expect("the router is infallible");
+
+    assert_eq!(response.status(), axum::http::StatusCode::BAD_REQUEST);
 }
 
 #[test]
@@ -196,9 +223,10 @@ impl WebsocketProtocol for DuplicateProtocol {
     async fn serve(
         self: Arc<Self>,
         socket: WebSocket,
-        connection: Arc<ScopeContainer>,
+        connection: crate::ws::PreparedConnection,
         shutdown: WsShutdown,
     ) {
+        let connection = connection.open().await.expect("the connection scope opens");
         let _ = (self, socket, connection, shutdown);
     }
 }
@@ -344,10 +372,12 @@ impl WebsocketProtocol for RequiredSubprotocol {
     async fn serve(
         self: Arc<Self>,
         mut socket: WebSocket,
-        connection: Arc<ScopeContainer>,
+        connection: crate::ws::PreparedConnection,
         shutdown: WsShutdown,
     ) {
+        let connection = connection.open().await.expect("the connection scope opens");
         let selected = connection
+            .container()
             .extract::<WsConnectionMeta>()
             .await
             .expect("connection metadata resolves")
@@ -355,6 +385,7 @@ impl WebsocketProtocol for RequiredSubprotocol {
             .unwrap_or_default()
             .to_owned();
         let upgrade = connection
+            .container()
             .extract::<WebsocketUpgradeMeta>()
             .await
             .expect("upgrade metadata resolves");
@@ -405,3 +436,9 @@ async fn required_subprotocol_is_negotiated_and_seeded() {
 
     server.shutdown().await;
 }
+
+#[cfg(feature = "tungstenite")]
+mod context;
+mod meta;
+#[cfg(feature = "tungstenite")]
+mod prepared;
