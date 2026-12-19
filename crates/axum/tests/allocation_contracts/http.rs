@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use upwell::axum::axum::Router;
-use upwell::axum::axum::body::Body;
-use upwell::axum::axum::extract::DefaultBodyLimit;
-use upwell::axum::axum::http::{Request, StatusCode};
-use upwell::axum::axum::routing::get;
-use upwell::axum::tower::ServiceExt;
 use upwell_app::App;
+use upwell_axum::axum::Router;
+use upwell_axum::axum::body::Body;
+use upwell_axum::axum::extract::DefaultBodyLimit;
+use upwell_axum::axum::http::{Request, StatusCode};
+use upwell_axum::axum::routing::get;
 use upwell_axum::scope::HttpRequest;
+use upwell_axum::tower::ServiceExt;
 use upwell_axum::{
     Axum, AxumAppBuilder, ControllerDescriptor, HttpOutputDescriptor, HttpOutputShape,
     HttpRouteDescriptor, Inject,

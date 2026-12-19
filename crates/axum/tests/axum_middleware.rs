@@ -1,5 +1,3 @@
-#![cfg(feature = "axum")]
-
 //! End-to-end tests for axum middleware registration (global/controller/path) and the
 //! `RequestMeta` request-scope seed.
 //!
@@ -15,18 +13,18 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use upwell::axum::axum::body::{self, Body};
-use upwell::axum::axum::extract::Request as RawRequest;
-use upwell::axum::axum::http::StatusCode;
-use upwell::axum::axum::http::header::AUTHORIZATION;
-use upwell::axum::axum::middleware::Next;
-use upwell::axum::axum::response::Response;
-use upwell::axum::axum::{Router, middleware as axum_middleware};
-use upwell::axum::prelude::*;
-use upwell::axum::tower::ServiceExt;
-use upwell::axum::{AxumMiddleware, RequestMeta, ScopeHandle};
 use upwell::config::Toml;
 use upwell::{ConfigManager, component, methods};
+use upwell_axum::axum::body::{self, Body};
+use upwell_axum::axum::extract::Request as RawRequest;
+use upwell_axum::axum::http::StatusCode;
+use upwell_axum::axum::http::header::AUTHORIZATION;
+use upwell_axum::axum::middleware::Next;
+use upwell_axum::axum::response::Response;
+use upwell_axum::axum::{Router, middleware as axum_middleware};
+use upwell_axum::prelude::*;
+use upwell_axum::tower::ServiceExt;
+use upwell_axum::{AxumMiddleware, RequestMeta, ScopeHandle};
 
 /// Reads a JSON response body into the given type.
 async fn json_body<T: serde::de::DeserializeOwned>(response: Response) -> T {
@@ -47,7 +45,7 @@ struct ConfiguredController {}
 #[handlers]
 impl ConfiguredController {
     #[post("/echo")]
-    async fn echo(&self, _body: upwell::axum::bytes::Bytes) {}
+    async fn echo(&self, _body: upwell_axum::bytes::Bytes) {}
 
     #[get("/slow")]
     async fn slow(&self) {
@@ -68,7 +66,7 @@ async fn axum_config_is_automatic_and_enforces_body_and_request_limits() {
         "#,
     )
     .expect("parse axum config");
-    let app = upwell::App::<upwell::axum::Axum>::builder("configured-axum")
+    let app = upwell::App::<upwell_axum::Axum>::builder("configured-axum")
         .auto_discover()
         .config_source(config)
         .build()
@@ -198,7 +196,7 @@ async fn raw_layer_and_global_controller_path_middleware_run_in_order() {
         next.run(req).await
     });
 
-    let app = upwell::App::<upwell::axum::Axum>::builder("test-order")
+    let app = upwell::App::<upwell_axum::Axum>::builder("test-order")
         .auto_discover()
         .layer(raw_layer)
         .middleware::<GlobalMw>()
@@ -262,7 +260,7 @@ impl SharedController {
 
 #[tokio::test]
 async fn same_middleware_type_shares_one_instance_across_attach_points() {
-    let app = upwell::App::<upwell::axum::Axum>::builder("test-shared")
+    let app = upwell::App::<upwell_axum::Axum>::builder("test-shared")
         .auto_discover()
         .middleware::<SharedMw>()
         .build()
@@ -342,7 +340,7 @@ impl AuthController {
 
 #[tokio::test]
 async fn request_scoped_component_reads_request_meta_and_is_shared() {
-    let app = upwell::App::<upwell::axum::Axum>::builder("test-auth")
+    let app = upwell::App::<upwell_axum::Axum>::builder("test-auth")
         .auto_discover()
         .build()
         .await
@@ -446,7 +444,7 @@ impl VisitController {
 
 #[tokio::test]
 async fn the_request_scope_opens_on_first_injection_and_is_shared() {
-    let app = upwell::App::<upwell::axum::Axum>::builder("test-visit")
+    let app = upwell::App::<upwell_axum::Axum>::builder("test-visit")
         .auto_discover()
         .build()
         .await

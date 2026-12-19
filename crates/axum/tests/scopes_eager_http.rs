@@ -1,5 +1,3 @@
-#![cfg(feature = "axum")]
-
 //! End-to-end tests for eager request-scoped components over HTTP.
 //!
 //! An eager component runs for every routed request before global middleware, as an RPC call's
@@ -10,16 +8,16 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use upwell::axum::axum::Router;
-use upwell::axum::axum::body::Body;
-use upwell::axum::axum::extract::Request as RawRequest;
-use upwell::axum::axum::http::{HeaderValue, StatusCode};
-use upwell::axum::axum::middleware::{self as axum_middleware, Next};
-use upwell::axum::axum::response::{IntoResponse, Response};
-use upwell::axum::prelude::*;
-use upwell::axum::tower::ServiceExt;
-use upwell::axum::{Axum, RequestMeta, ScopeHandle};
 use upwell::{AppBuilder, component, methods};
+use upwell_axum::axum::Router;
+use upwell_axum::axum::body::Body;
+use upwell_axum::axum::extract::Request as RawRequest;
+use upwell_axum::axum::http::{HeaderValue, StatusCode};
+use upwell_axum::axum::middleware::{self as axum_middleware, Next};
+use upwell_axum::axum::response::{IntoResponse, Response};
+use upwell_axum::prelude::*;
+use upwell_axum::tower::ServiceExt;
+use upwell_axum::{Axum, RequestMeta, ScopeHandle};
 
 static SPANS: AtomicUsize = AtomicUsize::new(0);
 static TENANT: Mutex<Option<String>> = Mutex::new(None);
@@ -121,7 +119,7 @@ async fn body_of(router: &Router, uri: &str) -> usize {
         .oneshot(request)
         .await
         .expect("the router is infallible");
-    let body = upwell::axum::axum::body::to_bytes(response.into_body(), usize::MAX)
+    let body = upwell_axum::axum::body::to_bytes(response.into_body(), usize::MAX)
         .await
         .expect("the body reads");
 

@@ -1,5 +1,3 @@
-#![cfg(feature = "axum")]
-
 //! End-to-end tests for the invocation context of HTTP requests.
 //!
 //! Every request served by the protocol's router runs, global middleware included, in one
@@ -9,16 +7,16 @@
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll};
 
-use upwell::axum::axum::Router;
-use upwell::axum::axum::body::{self, Body};
-use upwell::axum::axum::extract::Request as RawRequest;
-use upwell::axum::axum::http::{HeaderValue, StatusCode};
-use upwell::axum::axum::middleware::{self as axum_middleware, Next};
-use upwell::axum::axum::response::Response;
-use upwell::axum::prelude::*;
-use upwell::axum::tower::{Layer, Service, ServiceExt};
-use upwell::axum::{Axum, HttpTarget, ScopeHandle};
 use upwell::{AppBuilder, Scope, component, methods};
+use upwell_axum::axum::Router;
+use upwell_axum::axum::body::{self, Body};
+use upwell_axum::axum::extract::Request as RawRequest;
+use upwell_axum::axum::http::{HeaderValue, StatusCode};
+use upwell_axum::axum::middleware::{self as axum_middleware, Next};
+use upwell_axum::axum::response::Response;
+use upwell_axum::prelude::*;
+use upwell_axum::tower::{Layer, Service, ServiceExt};
+use upwell_axum::{Axum, HttpTarget, ScopeHandle};
 use upwell_di::ScopeContainer;
 use upwell_di::context::InvocationContext;
 

@@ -1,18 +1,16 @@
-#![cfg(feature = "axum")]
-
 //! End-to-end test that a protocol's request scope ends through `ScopeEnded`: an HTTP request
 //! opens its scope, and dropping the last handle to it, once the response is built, ends it.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use upwell::axum::axum::body::Body;
-use upwell::axum::axum::extract::Request as RawRequest;
-use upwell::axum::axum::http::StatusCode;
-use upwell::axum::prelude::*;
-use upwell::axum::tower::ServiceExt;
-use upwell::axum::{Axum, HttpRequest};
 use upwell::{AppBuilder, Scope, ScopeEnd, ScopeEndKind, ScopeEnded, component, methods};
+use upwell_axum::axum::body::Body;
+use upwell_axum::axum::extract::Request as RawRequest;
+use upwell_axum::axum::http::StatusCode;
+use upwell_axum::prelude::*;
+use upwell_axum::tower::ServiceExt;
+use upwell_axum::{Axum, HttpRequest};
 
 /// Every end the recorder saw.
 static ENDS: Mutex<Vec<ScopeEnd>> = Mutex::new(Vec::new());
