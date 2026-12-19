@@ -2,7 +2,7 @@
 
 > The first-class axum/HTTP protocol for Upwell: controllers, DI route extractors, WebSockets/STOMP, multipart, and a generated typed client.
 
-Part of the [Upwell](../../README.md) framework — the HTTP protocol layer over the protocol-agnostic `upwell-app` core.
+Part of the [Upwell](https://github.com/upwell-rs/upwell/blob/71241e5953dd4eb9a1be2b289c366fa404b17e36/README.md) framework — the HTTP protocol layer over the protocol-agnostic `upwell-app` core.
 
 ## Role
 
@@ -76,7 +76,7 @@ transport-generic generated client (`crate::client`) that also compiles to wasm/
 
 ## Usage
 
-Depend on this crate next to the [`upwell`](../../README.md) core; it carries the HTTP protocol
+Depend on this crate next to the [`upwell`](https://github.com/upwell-rs/upwell/blob/71241e5953dd4eb9a1be2b289c366fa404b17e36/README.md) core; it carries the HTTP protocol
 plus the controller macros. Declare `#[controller]`/`#[handlers]` with route attributes,
 then build an [`App`] (an `App<Axum>`) and serve.
 

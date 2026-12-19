@@ -2,7 +2,7 @@
 
 > The controller/route macros for the Upwell axum/HTTP protocol: `#[controller]`, `#[handlers]`, the route attributes, `#[dto]`, and `#[topics]`.
 
-Part of the [Upwell](../../README.md) framework — the proc-macro companion to `upwell-axum`, built on the shared `upwell-macros-core` codegen.
+Part of the [Upwell](https://github.com/upwell-rs/upwell/blob/71241e5953dd4eb9a1be2b289c366fa404b17e36/README.md) framework — the proc-macro companion to `upwell-axum`, built on the shared `upwell-macros-core` codegen.
 
 ## Role
 
@@ -27,7 +27,7 @@ HTTP protocol), which the protocol-agnostic core must not depend on. It provides
 ## Usage
 
 Depend on [`upwell-axum`](../axum/README.md), which re-exports these macros — you never name this
-crate directly — next to the [`upwell`](../../README.md) core. Use the attributes on your
+crate directly — next to the [`upwell`](https://github.com/upwell-rs/upwell/blob/71241e5953dd4eb9a1be2b289c366fa404b17e36/README.md) core. Use the attributes on your
 controllers.
 
 ```rust

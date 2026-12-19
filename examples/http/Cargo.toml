@@ -3,8 +3,8 @@ name = "upwell-example-http"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+publish.workspace = true
 authors.workspace = true
-publish = false
 
 # The crate is both a library (the app surface: controllers, components, DTOs — see `lib.rs`) and a
 # binary (the server bootstrap — `main.rs`). The library half is what compiles to wasm as a browser
@@ -27,7 +27,7 @@ arc-swap = { workspace = true }
 # Native (server): the full protocol stack — ws/stomp controllers, DI middleware, both HTTP client
 # backends. The binary and the server-only modules use these.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-upwell = { path = "../..", features = ["tooling", "tracing-subscriber"] }
+upwell = { workspace = true, features = ["cli", "di-check", "tooling", "tracing-subscriber"] }
 upwell-axum = { workspace = true, features = ["ws", "multipart", "uuid", "reqwest", "hyper", "tungstenite", "tracing-subscriber", "openapi-swagger-ui", "tooling"] }
 upwell-axum-json-ws = { workspace = true, features = ["tungstenite"] }
 upwell-axum-stomp = { workspace = true, features = ["tungstenite"] }
@@ -43,7 +43,7 @@ utoipa = { workspace = true }
 # published `tsify` (the default `into_wasm_abi` ABI); enable upwell's `wasm-ts` feature for the
 # newer `Ts<T>` ABI, which needs the unreleased `tsify` git master instead.
 [target.'cfg(target_family = "wasm")'.dependencies]
-upwell = { path = "../..", default-features = false }
+upwell = { workspace = true }
 upwell-axum = { workspace = true, features = ["client", "reqwest", "ws", "tungstenite"] }
 upwell-axum-stomp = { workspace = true, features = ["client", "tungstenite"] }
 tsify.workspace = true

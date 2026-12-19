@@ -4,6 +4,7 @@ description = "The Upwell axum/HTTP protocol: controllers, route DI extractors, 
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+publish.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
@@ -159,7 +160,7 @@ tokio = { workspace = true, features = ["test-util"] }
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 # Generated code names core items through `::upwell`.
-upwell = { path = "../..", default-features = false }
+upwell = { workspace = true }
 upwell-test-utils = { workspace = true, features = ["app"] }
 allocation-counter = { workspace = true }
 tempfile = { workspace = true }

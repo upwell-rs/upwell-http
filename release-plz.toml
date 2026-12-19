@@ -1,0 +1,52 @@
+# Releases run through retrokiller543/release-flow (.github/workflows/release.yaml): a release PR
+# by hand on any branch, publishing when a push changes the version. Pre-releases publish from a
+# release branch. A stable version publishes when the release branch is merged into master.
+#
+# upwell-axum, upwell-axum-macros, upwell-axum-json-ws and upwell-axum-stomp are released in
+# lockstep: they share `[workspace.package] version`. upwell-axum owns the tag and the changelog.
+#
+# CHANGELOG.md is written by hand in Keep a Changelog form, starting at `## [Unreleased]`. The
+# release only adds the version heading (the `[changelog] body` below holds nothing else), so
+# commit messages never reach the changelog.
+
+[workspace]
+# The next version also follows the public API: cargo-semver-checks against the last published
+# version turns a breaking change into a major bump (a minor one while 0.x). It skips the
+# proc-macro crate, so a breaking change to the macro syntax needs a `!` commit.
+semver_check = true
+pr_labels = ["release"]
+git_tag_name = "{{ package }}-v{{ version }}"
+git_release_type = "auto"
+changelog_update = false
+
+[changelog]
+body = """
+## [{{ version }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+"""
+
+[[package]]
+name = "upwell-axum"
+version_group = "upwell-http"
+git_tag_name = "v{{ version }}"
+git_release_name = "v{{ version }}"
+changelog_update = true
+changelog_path = "CHANGELOG.md"
+changelog_include = ["upwell-axum-macros", "upwell-axum-json-ws", "upwell-axum-stomp"]
+
+[[package]]
+name = "upwell-axum-macros"
+version_group = "upwell-http"
+git_tag_enable = false
+git_release_enable = false
+
+[[package]]
+name = "upwell-axum-json-ws"
+version_group = "upwell-http"
+git_tag_enable = false
+git_release_enable = false
+
+[[package]]
+name = "upwell-axum-stomp"
+version_group = "upwell-http"
+git_tag_enable = false
+git_release_enable = false

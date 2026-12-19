@@ -1,0 +1,116 @@
+[workspace]
+members = ["crates/*", "examples/http"]
+resolver = "3"
+
+[workspace.package]
+version = "0.20.0"
+edition = "2024"
+license = "MIT"
+authors = ["Emil Schütt <emil.schutt@gmail.com>"]
+repository = "https://github.com/upwell-rs/upwell-http"
+homepage = "https://upwell-docs-production.up.railway.app/"
+keywords = ["http", "axum", "websocket", "stomp", "framework"]
+categories = ["network-programming", "asynchronous", "web-programming"]
+# Until core 1.0.0-pre.1 is published the core dependencies are git dependencies, which crates.io
+# rejects.
+publish = false
+
+[workspace.dependencies]
+# This repository's crates.
+upwell-axum = { path = "crates/axum", version = "0.20.0" }
+upwell-axum-macros = { path = "crates/axum-macros", version = "0.20.0" }
+upwell-axum-json-ws = { path = "crates/axum-json-ws", version = "0.20.0" }
+upwell-axum-stomp = { path = "crates/axum-stomp", version = "0.20.0" }
+
+# Core crates: git dependencies pinned to one upwell-rs/upwell commit until core 1.0.0-pre.1 is
+# published. Keep every `rev` the same; bump them together, never to a moving branch.
+upwell = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36", default-features = false }
+upwell-app = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36", default-features = false }
+upwell-build = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-client = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-config = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-core = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-di = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-hooks = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36" }
+upwell-macros = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36", default-features = false }
+upwell-macros-core = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36", default-features = false }
+upwell-test-utils = { git = "https://github.com/upwell-rs/upwell", rev = "71241e5953dd4eb9a1be2b289c366fa404b17e36", default-features = false }
+
+# Common dependencies
+arc-swap = "1.9.1"
+# The axum HTTP protocol. No TLS feature is enabled, keeping `openssl`/`rsa` out of the
+# dependency tree (project rule); terminate TLS at a reverse proxy instead.
+axum = "0.8"
+serde_json = "1"
+serde_urlencoded = "0.7"
+http = "1"
+# Base is the wasm-compatible common subset (json only, fetch backend). Native consumers add
+# `rustls-tls` + `stream` per-target (see crates/axum). No `openssl` — keeps the banned-crate rule.
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+# hyper as a client: the legacy/util client + body helpers. Plain HTTP connector only (no TLS
+# feature), keeping openssl/rsa out — terminate TLS at a proxy, or use the reqwest backend.
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["client", "client-legacy", "http1", "tokio"] }
+http-body-util = "0.1"
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect"] }
+# Unified native+wasm WebSocket client for the STOMP transport (one API on both targets). No TLS
+# feature enabled — all TLS backends are opt-in, so plain `ws://` needs nothing (no openssl, nothing
+# for CI to install); terminate TLS at a proxy, or a user enables a `rustls-*` feature themselves.
+tokio-tungstenite-wasm = { version = "0.8", default-features = false }
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+# `File`/`Blob` DOM bindings for the wasm client's ergonomic multipart upload builder. wasm-target
+# only; features are enabled per-crate. Clean dep tree (wasm-bindgen + js-sys) — no openssl/rsa.
+web-sys = "0.3"
+# Converts a decoded STOMP message to a `JsValue` for the subscription callback (any `Serialize`,
+# in both tsify ABIs). wasm-target only.
+serde-wasm-bindgen = "0.6"
+# STOMP 1.2 frame grammar (parse + serialize). Deps: either + nom + paste only — no
+# openssl/rsa/tokio, keeping the project's banned-crate rule intact. Framing only; the broker,
+# serve loop, and client transport are ours.
+stomp-parser = "0.8"
+# `Cookie` header parsing for `RequestMeta`. Default features off: only the base parser is
+# needed, not the signed/private cookie-jar crypto (aes-gcm/hmac/sha2/rand).
+cookie = { version = "0.18", default-features = false }
+# Optional: a `TopicParam` impl for templated STOMP topics (behind the axum `uuid` feature).
+uuid = "1"
+bytes = "1"
+thiserror = "2"
+tempfile = "3"
+# Counts the allocations of a closure per thread, so allocation contracts need no allocator of our own.
+allocation-counter = "0.8"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+# Trailing-slash path normalization for the axum server (applied outside the router so it rewrites
+# the path before route matching). Pure tower/http deps — no openssl/rsa.
+tower-http = { version = "0.6", features = ["normalize-path"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+linkme = "0.3"
+# Alternative registration backend to `linkme`, selected on macOS (or via the `upwell_hybrid`
+# cfg). Uses one shared life-before-main constructor section instead of one custom linker section
+# per per-type slice, so it sidesteps the Mach-O ~255-sections-per-segment ceiling. Native-only.
+inventory = "0.3"
+tracing = "0.1"
+# Typed wasm<->JS conversion + TypeScript type generation for `#[dto]` types. Its derive + `Ts<T>`
+# hardcode `::tsify`/`::wasm_bindgen`, so a wasm client crate depends on `tsify` + `wasm-bindgen`
+# directly (see the http example). Listed here only to pin the version the docs/examples reference.
+tsify = "0.5.6"
+# OpenAPI: utoipa owns the spec model. `#[dto]`/`#[handlers]` emit its `ToSchema`/`#[utoipa::path]`
+# tokens (gated inside our macros); the plugin folds per-route operations + schemas into a
+# `utoipa::openapi::OpenApi`. Pure serde dep tree — no openssl/rsa. `macros` pulls the derive/attr.
+utoipa = { version = "5", features = ["macros"] }
+# OpenAPI UIs, each behind its own axum feature.
+utoipa-swagger-ui = { version = "9", features = ["axum", "debug-embed"] }
+utoipa-redoc = { version = "6", features = ["axum"] }
+utoipa-rapidoc = { version = "6", features = ["axum"] }
+utoipa-scalar = { version = "0.3", features = ["axum"] }
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"

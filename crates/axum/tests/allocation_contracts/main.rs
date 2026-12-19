@@ -6,10 +6,8 @@
 //! the same route on raw axum. Every call runs on the test thread, to which allocation tracking
 //! is scoped.
 
-#[path = "../../../di/src/test_support/alloc.rs"]
 mod alloc;
 mod http;
-#[path = "../../../di/src/test_support/roster.rs"]
 mod roster;
 #[cfg(feature = "ws")]
 mod ws;
